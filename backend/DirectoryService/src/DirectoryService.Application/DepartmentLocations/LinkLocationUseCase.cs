@@ -17,7 +17,7 @@ public class LinkLocationUseCase
         _locrep = locrep;
     }
 
-    public async Task<Result<Guid, Failure>> Create(Guid departmentId, Guid locationId, CancellationToken ct = default)
+    public async Task<Result<Guid, Errors>> Create(Guid departmentId, Guid locationId, CancellationToken ct = default)
     {
         var departmentResult = await _deprep.GetByIdAsync(departmentId, ct);
         if (departmentResult.IsFailure)
@@ -31,12 +31,12 @@ public class LinkLocationUseCase
         if (existsResult.IsFailure)
             return existsResult.Error;                      // 500
         if (existsResult.Value)
-            return DepartmentLocationErrors.ExistsConflictRequestException(departmentId, locationId); // 409
+            return DepartmentLocationErrorr.ExistsConflictRequestException(departmentId, locationId); // 409
 
         var linkResult = DepartmentLocation.Create(departmentId, locationId, false);
         if (linkResult.IsFailure)
             return linkResult.Error;                        // 400 VALIDATION (пустые id)
 
-        return await _deplocrep.AddAsync(linkResult.Value, ct);   // AddAsync вернёт Failure при сбое БД
+        return await _deplocrep.AddAsync(linkResult.Value, ct);   // AddAsync вернёт Errors при сбое БД
     }
 }

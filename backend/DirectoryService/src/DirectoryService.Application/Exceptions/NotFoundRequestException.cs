@@ -4,7 +4,7 @@ using Shared;
 namespace DirectoryService.Application;
 public class NotFoundRequestException : Exception
 {
-    public NotFoundRequestException(Failure errors) : base(JsonSerializer.Serialize(errors))
+    public NotFoundRequestException(Errors Errorr) : base(JsonSerializer.Serialize(Errorr))
     {
 
     }

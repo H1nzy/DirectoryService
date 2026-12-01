@@ -31,41 +31,41 @@ public class Location
         UpdatedAt = updatedAt;
     }
 
-    public static Result<Location, Failure> Create(string? name, string? address)
+    public static Result<Location, Errors> Create(string? name, string? address)
     {
         if (string.IsNullOrWhiteSpace(name))
-            return Errors.Validation(
+            return Errorr.Validation(
                 "location.name.is.empty",
                 "Имя локации не может быть пустым",
-                nameof(Name)).ToFailure();
+                nameof(Name)).ToErrors();
 
         if (string.IsNullOrWhiteSpace(address))
-            return Errors.Validation(
+            return Errorr.Validation(
                 "location.address.is.empty",
                 "Адрес локации не может быть пустым",
-                nameof(Address)).ToFailure();
+                nameof(Address)).ToErrors();
 
-        return Result.Success<Location, Failure>(new Location(name, address));
+        return Result.Success<Location, Errors>(new Location(name, address));
     }
 
-    public UnitResult<Failure> Update(string? name, string? address)
+    public UnitResult<Errors> Update(string? name, string? address)
     {
         if (string.IsNullOrWhiteSpace(name))
-            return Errors.Validation(
+            return Errorr.Validation(
                 "location.name.is.empty",
                 "Имя локации не может быть пустым",
-                nameof(Name)).ToFailure();
+                nameof(Name)).ToErrors();
 
         if (string.IsNullOrWhiteSpace(address))
-            return Errors.Validation(
+            return Errorr.Validation(
                 "location.address.is.empty",
                 "Адрес локации не может быть пустым",
-                nameof(Address)).ToFailure();
+                nameof(Address)).ToErrors();
 
         Name = name;
         Address = address;
         UpdatedAt = DateTime.UtcNow;
 
-        return UnitResult.Success<Failure>();
+        return UnitResult.Success<Errors>();
     }
 }

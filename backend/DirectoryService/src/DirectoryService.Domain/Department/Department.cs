@@ -36,52 +36,52 @@ public class Department
         UpdatedAt = updatedAt;
     }
 
-    public static Result<Department, Failure> Create(string? name, DepartmentSlug? slug, Guid? parentId, string? parentPath)
+    public static Result<Department, Errors> Create(string? name, DepartmentSlug? slug, Guid? parentId, string? parentPath)
     {
         if (string.IsNullOrWhiteSpace(name))
-            return Errors.Validation(
+            return Errorr.Validation(
                 "department.name.is.empty",
                 "Имя подразделения не может быть пустым",
-                nameof(Name)).ToFailure();
+                nameof(Name)).ToErrors();
 
         if (slug is null)
-            return Errors.Validation(
+            return Errorr.Validation(
                 "department.slug.is.empty",
                 "Slug подразделения не может быть пустым",
-                nameof(Slug)).ToFailure();
+                nameof(Slug)).ToErrors();
 
         if (parentId is not null && string.IsNullOrWhiteSpace(parentPath))
-            return Errors.Validation(
+            return Errorr.Validation(
                 "department.parent.path.is.empty",
                 "Путь родительского подразделения не может быть пустым",
-                nameof(ParentId)).ToFailure();
+                nameof(ParentId)).ToErrors();
 
         string finalPath = parentId is null
             ? slug.Value
             : $"{parentPath}/{slug.Value}";
 
-        return Result.Success<Department, Failure>(
+        return Result.Success<Department, Errors>(
             new Department(name, slug, parentId, finalPath));
     }
 
-    public UnitResult<Failure> Update(string? name, DepartmentSlug? slug)
+    public UnitResult<Errors> Update(string? name, DepartmentSlug? slug)
     {
         if (string.IsNullOrWhiteSpace(name))
-            return Errors.Validation(
+            return Errorr.Validation(
                 "department.name.is.empty",
                 "Имя подразделения не может быть пустым",
-                nameof(Name)).ToFailure();
+                nameof(Name)).ToErrors();
 
         if (slug is null)
-            return Errors.Validation(
+            return Errorr.Validation(
                 "department.slug.is.empty",
                 "Slug подразделения не может быть пустым",
-                nameof(Slug)).ToFailure();
+                nameof(Slug)).ToErrors();
 
         Name = name;
         Slug = slug;
         UpdatedAt = DateTime.UtcNow;
 
-        return Result.Success<Failure>();
+        return Result.Success<Errors>();
     }
 }

@@ -21,14 +21,14 @@ public class Position
 
     private Position() { }
 
-    public static Result<Position, Failure> Create(string? name)
+    public static Result<Position, Errors> Create(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))
-            return Errors.Validation(
+            return Errorr.Validation(
                 "position.name.is.empty",
                 "Имя должности не может быть пустым",
-                nameof(Name)).ToFailure();
+                nameof(Name)).ToErrors();
 
-        return Result.Success<Position, Failure>(new Position(name));
+        return Result.Success<Position, Errors>(new Position(name));
     }
 }

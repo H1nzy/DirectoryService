@@ -16,11 +16,11 @@ public class UpdateDepartmentUseCase
         _validator = validator;
     }
 
-    public async Task<Result<Guid, Failure>> Handle(Guid id, UpdateDepartmentDto dto, CancellationToken ct)
+    public async Task<Result<Guid, Errors>> Handle(Guid id, UpdateDepartmentDto dto, CancellationToken ct)
     {
         var validator = await _validator.ValidateAsync(dto, ct);
         if (!validator.IsValid)
-            return validator.ToErrors();
+            return validator.ToErrorr();
 
         var departmentResult = await _departmentRepository.GetByIdAsync(id, ct);
         if (departmentResult.IsFailure)
@@ -31,7 +31,7 @@ public class UpdateDepartmentUseCase
             return isSlugOccupied.Error;
 
         if (isSlugOccupied.Value)
-            return DepartmentErrors.Departments.DepartmentSlugConflictRequestException(dto.Slug, id);
+            return DepartmentErrorr.Departments.DepartmentSlugConflictRequestException(dto.Slug, id);
 
         var slugResult = DepartmentSlug.Create(dto.Slug);
         if (slugResult.IsFailure)

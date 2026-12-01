@@ -21,21 +21,21 @@ public class DepartmentLocation
 
     private DepartmentLocation() { }
 
-    public static Result<DepartmentLocation, Failure> Create(Guid departmentId, Guid locationId, bool isPrimary)
+    public static Result<DepartmentLocation, Errors> Create(Guid departmentId, Guid locationId, bool isPrimary)
     {
         if (departmentId == Guid.Empty)
-            return Errors.Validation(
+            return Errorr.Validation(
                 "department.location.department.id.is.empty",
                 "Id подразделения не может быть пустым",
-                nameof(DepartmentId)).ToFailure();
+                nameof(DepartmentId)).ToErrors();
 
         if (locationId == Guid.Empty)
-            return Errors.Validation(
+            return Errorr.Validation(
                 "department.location.location.id.is.empty",
                 "Id локации не может быть пустым",
-                nameof(LocationId)).ToFailure();
+                nameof(LocationId)).ToErrors();
 
-        return Result.Success<DepartmentLocation, Failure>(
+        return Result.Success<DepartmentLocation, Errors>(
             new DepartmentLocation(departmentId, locationId, isPrimary));
     }
 }

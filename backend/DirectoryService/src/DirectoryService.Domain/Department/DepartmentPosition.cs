@@ -18,21 +18,21 @@ public class DepartmentPosition
 
     private DepartmentPosition() { }
 
-    public static Result<DepartmentPosition, Failure> Create(Guid departmentId, Guid positionId)
+    public static Result<DepartmentPosition, Errors> Create(Guid departmentId, Guid positionId)
     {
         if (departmentId == Guid.Empty)
-            return Errors.Validation(
+            return Errorr.Validation(
                 "department.position.department.id.is.empty",
                 "Id подразделения не может быть пустым",
-                nameof(DepartmentId)).ToFailure();
+                nameof(DepartmentId)).ToErrors();
 
         if (positionId == Guid.Empty)
-            return Errors.Validation(
+            return Errorr.Validation(
                 "department.position.position.id.is.empty",
                 "Id должности не может быть пустым",
-                nameof(PositionId)).ToFailure();
+                nameof(PositionId)).ToErrors();
 
-        return Result.Success<DepartmentPosition, Failure>(
+        return Result.Success<DepartmentPosition, Errors>(
             new DepartmentPosition(departmentId, positionId));
     }
 }

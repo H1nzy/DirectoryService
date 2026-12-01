@@ -19,22 +19,22 @@ public sealed class DepartmentLocationController : ControllerBase
     }
 
     [HttpPost("{departmentId:guid}/locations/{locationId:guid}")]
-    public async Task<IActionResult> LinkLocation(
+    public async Task<EndPointResult<Guid>> LinkLocation(
         [FromRoute] Guid departmentId,
         [FromRoute] Guid locationId,
         CancellationToken ct)
     {
-        var result = await _linkLocationUseCase.Create(departmentId, locationId, ct);
-        return result.IsFailure ? result.Error.ToResponse() : Ok(result.Value);
+       var result = await _linkLocationUseCase.Create(departmentId, locationId, ct);
+        return result.ToCreatedResponse();
     }
 
     [HttpDelete("{departmentId:guid}/locations/{locationId:guid}")]
-    public async Task<IActionResult> UnLinkLocation(
+    public async Task<EndPointResult> UnLinkLocation(
         [FromRoute] Guid departmentId,
         [FromRoute] Guid locationId,
         CancellationToken ct)
     {
         var result = await _unLinkLocationUseCase.Delete(departmentId, locationId, ct);
-        return result.IsFailure ? result.Error.ToResponse() : NoContent();
+        return result.ToOkResponse();
     }
 }

@@ -17,18 +17,18 @@ public class CreateLocationUseCase
         _validator = validator;
     }
 
-    public async Task<Result<Guid, Failure>> Create(CreateLocationDto createLocationDto, CancellationToken ct = default)
+    public async Task<Result<Guid, Errors>> Create(CreateLocationDto createLocationDto, CancellationToken ct = default)
     {
         var validationResult = await _validator.ValidateAsync(createLocationDto, ct);
         if (!validationResult.IsValid)
-            return validationResult.ToErrors();
+            return validationResult.ToErrorr();
 
         var isNameOccupiedResult = await _locationRepository.CheckName(createLocationDto.Name, ct);
         if (isNameOccupiedResult.IsFailure)
             return isNameOccupiedResult.Error;           // 500 — сбой проверки
 
         if (isNameOccupiedResult.Value)
-            return LocationErrors.Locations.LocationConflictRequestException(createLocationDto.Name); // 409
+            return LocationErrorr.Locations.LocationConflictRequestException(createLocationDto.Name); // 409
 
         var locationResult = Location.Create(
             createLocationDto.Name,
@@ -39,7 +39,7 @@ public class CreateLocationUseCase
 
         var addResult = await _locationRepository.AddAsync(locationResult.Value, ct);
         if (addResult.IsFailure)
-            return addResult.Error;                       // 500 FAILURE
+            return addResult.Error;                       // 500 Errors
 
         return addResult.Value;
     }

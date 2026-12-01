@@ -16,11 +16,11 @@ public class UpdateLocationUseCase
         _validator = validator;
     }
 
-    public async Task<Result<Guid, Failure>> Handle(Guid id, UpdateLocationDto dto, CancellationToken ct)
+    public async Task<Result<Guid, Errors>> Handle(Guid id, UpdateLocationDto dto, CancellationToken ct)
     {
         var validationResult = await _validator.ValidateAsync(dto, ct);
         if (!validationResult.IsValid)
-            return validationResult.ToErrors();
+            return validationResult.ToErrorr();
 
         var locationResult = await _locationRepository.GetByIdAsync(id, ct);
         if (locationResult.IsFailure)
@@ -31,7 +31,7 @@ public class UpdateLocationUseCase
             return isNameOccupied.Error;
 
         if (isNameOccupied.Value)
-            return LocationErrors.Locations.LocationConflictRequestException(dto.Name);
+            return LocationErrorr.Locations.LocationConflictRequestException(dto.Name);
 
         var updateResult = locationResult.Value.Update(dto.Name, dto.Address.ToDisplayString());
         if (updateResult.IsFailure)

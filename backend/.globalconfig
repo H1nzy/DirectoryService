@@ -58,7 +58,7 @@ dotnet_diagnostic.MA0006.severity = none
 # Отключает CA1000 (Не объявляйте статические члены в универсальных типах)
 dotnet_diagnostic.CA1000.severity = none
 
-# Отключает CA2225 (Предоставьте метод с именем ToResult или FromErrors...)
+# Отключает CA2225 (Предоставьте метод с именем ToResult или FromErrorr...)
 dotnet_diagnostic.CA2225.severity = none
 
 # Отключает CA2201 (Do not raise System.ApplicationException type)

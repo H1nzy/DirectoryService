@@ -16,11 +16,11 @@ public class CreateDepartmentUseCase
         _departmentvalidator = departmentvalidator;
     }
 
-    public async Task<Result<Department, Failure>> CreateAsync(CreateDepartmentDto createDepartmentDto, CancellationToken ct = default)
+    public async Task<Result<Department, Errors>> CreateAsync(CreateDepartmentDto createDepartmentDto, CancellationToken ct = default)
     {
         var validator = await _departmentvalidator.ValidateAsync(createDepartmentDto, ct);
         if (!validator.IsValid)
-            return validator.ToErrors();
+            return validator.ToErrorr();
 
         string? parentPath = null;
 
@@ -40,7 +40,7 @@ public class CreateDepartmentUseCase
                 return locationsExistResult.Error;          // 500 — сбой проверки
 
             if (!locationsExistResult.Value)
-                return DepartmentErrors.Departments.DepartmentLocationsNotFoundRequestException(createDepartmentDto.LocationIds); // 404
+                return DepartmentErrorr.Departments.DepartmentLocationsNotFoundRequestException(createDepartmentDto.LocationIds); // 404
         }
 
         var slugResult = DepartmentSlug.Create(createDepartmentDto.Slug);

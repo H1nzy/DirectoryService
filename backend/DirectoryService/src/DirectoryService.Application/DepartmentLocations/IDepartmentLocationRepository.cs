@@ -4,7 +4,7 @@ using Shared;
 using CSharpFunctionalExtensions;
 public interface IDepartmentLocationRepository
 {
-    Task<Result<bool, Failure>> ExistsAsync(Guid departmentId, Guid locationId, CancellationToken ct = default);
-    Task<Result<Guid, Failure>> AddAsync(DepartmentLocation link, CancellationToken ct = default);
-    Task<Result<bool, Failure>> DeleteAsync(Guid departmentId, Guid locationId, CancellationToken ct = default);
+    Task<Result<bool, Errors>> ExistsAsync(Guid departmentId, Guid locationId, CancellationToken ct = default);
+    Task<Result<Guid, Errors>> AddAsync(DepartmentLocation link, CancellationToken ct = default);
+    Task<Result<bool, Errors>> DeleteAsync(Guid departmentId, Guid locationId, CancellationToken ct = default);
 }
