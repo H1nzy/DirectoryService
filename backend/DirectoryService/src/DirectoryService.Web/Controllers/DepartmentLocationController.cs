@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using DirectoryService.Application;
 
 namespace DirectoryService.Web;
-using DirectoryService.Application;
 
 [ApiController]
 [Route("departments")]
@@ -19,22 +19,22 @@ public sealed class DepartmentLocationController : ControllerBase
     }
 
     [HttpPost("{departmentId:guid}/locations/{locationId:guid}")]
-    public async Task<IActionResult> LinkLocation(
+    public async Task<EndPointResult<Guid>> LinkLocation(
         [FromRoute] Guid departmentId,
         [FromRoute] Guid locationId,
         CancellationToken ct)
     {
-        var id = await _linkLocationUseCase.Create(departmentId, locationId, ct);
-        return Ok(id);
+       var result = await _linkLocationUseCase.Create(departmentId, locationId, ct);
+        return result.ToCreatedResponse();
     }
 
     [HttpDelete("{departmentId:guid}/locations/{locationId:guid}")]
-    public async Task<IActionResult> UnLinkLocation(
+    public async Task<EndPointResult> UnLinkLocation(
         [FromRoute] Guid departmentId,
         [FromRoute] Guid locationId,
         CancellationToken ct)
     {
-        await _unLinkLocationUseCase.Delete(departmentId, locationId, ct);
-        return NoContent();
+        var result = await _unLinkLocationUseCase.Delete(departmentId, locationId, ct);
+        return result.ToOkResponse();
     }
 }

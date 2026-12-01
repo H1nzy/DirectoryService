@@ -1,12 +1,10 @@
-using System.Text.Json;
-using DirectoryService.Application;
-using DirectoryService.Domain;
 using Shared;
 
 namespace DirectoryService.Web;
+
 public class ExceptionMiddleware
 {
-    private readonly RequestDelegate  _next;
+    private readonly RequestDelegate _next;
     private readonly ILogger<ExceptionMiddleware> _logger;
 
     public ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)
@@ -14,6 +12,7 @@ public class ExceptionMiddleware
         _next = next;
         _logger = logger;
     }
+
     public async Task InvokeAsync(HttpContext httpContext)
     {
         try
@@ -22,30 +21,31 @@ public class ExceptionMiddleware
         }
         catch (Exception ex)
         {
-           await HandleExceptionAsync(httpContext, ex);
+            await HandleExceptionAsync(httpContext, ex);
         }
     }
+
     private async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
-        _logger.LogError(exception, exception.Message);
-        (int code, Errors[]? errors) = exception switch
+        _logger.LogError(exception, "Unhandled exception occurred: {Message}", exception.Message);
+
+        if (context.Response.HasStarted)
         {
-            BadRequestException => (StatusCodes.Status400BadRequest, JsonSerializer.Deserialize<Errors[]>(exception.Message)),
-            BadException => (StatusCodes.Status400BadRequest, JsonSerializer.Deserialize<Errors[]>(exception.Message)),
-            NotFoundRequestException => (StatusCodes.Status404NotFound, JsonSerializer.Deserialize<Errors[]>(exception.Message)),
-            NotFoundException => (StatusCodes.Status404NotFound, JsonSerializer.Deserialize<Errors[]>(exception.Message)),
-            ConflictRequestException => (StatusCodes.Status409Conflict, JsonSerializer.Deserialize<Errors[]>(exception.Message)),
-            ConflictException => (StatusCodes.Status409Conflict, JsonSerializer.Deserialize<Errors[]>(exception.Message)),
-            _ => (StatusCodes.Status500InternalServerError, [Errors.Failure(null, "Something went wrong")])
-        };
+            return;
+        }
+
+        var error = Errorr.Errors(null, "Something went wrong").ToErrors(); // 500 Internal Server Error
+        var envelope = Envelope.Error(error);
 
         context.Response.ContentType = "application/json";
-        context.Response.StatusCode = code;
-        await context.Response.WriteAsJsonAsync(errors);
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        
+        await context.Response.WriteAsJsonAsync(envelope);
     }
 }
 
 public static class ExceptionMiddlewareExtension
 {
-    public static IApplicationBuilder UseExceptionMiddleware(this WebApplication app) => app.UseMiddleware<ExceptionMiddleware>();
+    public static IApplicationBuilder UseExceptionMiddleware(this WebApplication app) =>
+        app.UseMiddleware<ExceptionMiddleware>();
 }

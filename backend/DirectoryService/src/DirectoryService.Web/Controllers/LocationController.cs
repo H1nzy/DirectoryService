@@ -1,5 +1,7 @@
 using DirectoryService.Contracts;
 using Microsoft.AspNetCore.Mvc;
+using Shared;
+using CSharpFunctionalExtensions;
 using DirectoryService.Application;
 
 namespace DirectoryService.Web;
@@ -18,34 +20,40 @@ public class LocationController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateLocationDto createLocationDto, CancellationToken ct)
+    public async Task<EndPointResult<Guid>> Create(
+        [FromBody] CreateLocationDto createLocationDto, 
+        CancellationToken ct)
     {
-        Guid id = await _createLocationUseCase.Create(createLocationDto, ct);
-        return Ok(id);
+        var result = await _createLocationUseCase.Create(createLocationDto, ct);
+        return result.ToCreatedResponse(); // Вернет 201 Created + Envelope<Guid> или ошибку в Envelope
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> Get(Guid id)
+     public EndPointResult<object> Get(Guid id)
     {
-        return NotFound();
+        var result = Result.Failure<object, Errors>(
+            Errorr.NotFound("location.not.found", $"Location with id {id} not found").ToErrors());
+        return result; // 404 Not Found + Envelope с ошибкой
     }
     
     [HttpGet]
-    public IActionResult GetAll()
+    public EndPointResult<object[]> GetAll()
     {
-        return Ok(Array.Empty<object>());
+        var result = Result.Success<object[], Errors>(Array.Empty<object>());
+        return result.ToOkResponse(); // 200 OK + Envelope
     }
 
     [HttpPatch("{id:guid}")]
-    public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody]UpdateLocationDto updateLocationDto, CancellationToken ct)
+    public async Task<EndPointResult<Guid>> Update([FromRoute] Guid id, [FromBody]UpdateLocationDto updateLocationDto, CancellationToken ct)
     {
-         await _updateLocationUseCase.Handle(id, updateLocationDto, ct);
-        return Ok(id);
+        var result = await _updateLocationUseCase.Handle(id, updateLocationDto, ct);
+        return result.ToOkResponse();
     }
 
     [HttpDelete("{id:guid}")]
-     public async Task<IActionResult> Delete(Guid id)
+     public EndPointResult Delete(Guid id)
     {
-        return Ok();
+        var result = UnitResult.Success<Errors>();
+        return result.ToOkResponse(); // 200 OK + пустой Envelope
     }
 }

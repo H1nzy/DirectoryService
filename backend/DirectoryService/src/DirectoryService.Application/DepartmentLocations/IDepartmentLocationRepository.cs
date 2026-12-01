@@ -1,9 +1,10 @@
 namespace DirectoryService.Application;
 using DirectoryService.Domain;
+using Shared;
+using CSharpFunctionalExtensions;
 public interface IDepartmentLocationRepository
 {
-    Task<bool> ExistsAsync(Guid departmentId, Guid locationId, CancellationToken ct = default);
-    Task<Guid> AddAsync(DepartmentLocation link, CancellationToken ct = default);
-
-    Task DeleteAsync(Guid departmentId, Guid locationId, CancellationToken ct = default);
+    Task<Result<bool, Errors>> ExistsAsync(Guid departmentId, Guid locationId, CancellationToken ct = default);
+    Task<Result<Guid, Errors>> AddAsync(DepartmentLocation link, CancellationToken ct = default);
+    Task<Result<bool, Errors>> DeleteAsync(Guid departmentId, Guid locationId, CancellationToken ct = default);
 }
