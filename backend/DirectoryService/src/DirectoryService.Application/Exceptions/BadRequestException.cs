@@ -5,7 +5,7 @@ namespace DirectoryService.Application;
 
 public class BadRequestException : Exception 
 {
-    public BadRequestException(Errors[] errors) : base(JsonSerializer.Serialize(errors))
+    public BadRequestException(Errors Errorr) : base(JsonSerializer.Serialize(Errorr))
     {
         
     }

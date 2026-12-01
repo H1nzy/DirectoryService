@@ -7,7 +7,7 @@
 
     <!-- Все предупреждения становятся ошибками компиляции -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
+    <CodeAnalysisTreatWarningsAsErrorr>true</CodeAnalysisTreatWarningsAsErrorr>
 
     <!-- Включаем стилевые правила в build -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

@@ -3,7 +3,7 @@ using Shared;
 namespace DirectoryService.Application;
 public class ConflictRequestException : Exception
 {
-    public ConflictRequestException (Errors[] errors) : base(JsonSerializer.Serialize(errors))
+    public ConflictRequestException (Errors Errorr) : base(JsonSerializer.Serialize(Errorr))
     {
         
     }
