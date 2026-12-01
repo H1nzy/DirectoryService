@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
 
     <!-- Все предупреждения становятся ошибками компиляции -->
-    <TreatWarningsAsErrorr>true</TreatWarningsAsErrorr>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <CodeAnalysisTreatWarningsAsErrorr>true</CodeAnalysisTreatWarningsAsErrorr>
 
     <!-- Включаем стилевые правила в build -->
