@@ -27,6 +27,9 @@ public record Errorr
     public static Errorr Errors(string? code, string message)
         => new(code ?? "Errors", message, ErrorType.Errors);
 
+    public Errorr WithInvalidField(string invalidField) =>
+    new(Code, Message, Type, invalidField);
+
      public Errors ToErrors() => this;
 }
 

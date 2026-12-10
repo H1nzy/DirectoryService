@@ -18,29 +18,32 @@ public sealed partial record DepartmentSlug
 
     public static Result<DepartmentSlug, Errors> Create(string? value)
     {
+        List<Errorr> errors = [];
         if (string.IsNullOrWhiteSpace(value))
-            return Errorr.Validation(
+            errors.Add(Errorr.Validation(
                 "department.slug.is.empty",
-                "Slug не может быть пустым",
-                nameof(Value)).ToErrors();
-
+                "Slug не может быть пустым"));
+        else{
         var normalized = value.Trim().ToLowerInvariant();
 
         if (normalized.Length < MinLength || normalized.Length > MaxLength)
-            return Errorr.Validation(
+            errors.Add(Errorr.Validation(
                 "department.slug.length.is.invalid",
-                $"Slug должен быть от {MinLength} до {MaxLength} символов",
-                nameof(Value)).ToErrors();
+                $"Slug должен быть от {MinLength} до {MaxLength} символов"));
 
         if (!SlugPattern().IsMatch(normalized))
-            return Errorr.Validation(
+            errors.Add(Errorr.Validation(
                 "department.slug.format.is.invalid",
-                "Slug содержит недопустимые символы",
-                nameof(Value)).ToErrors();
+                "Slug содержит недопустимые символы"));
+        }
 
-        return Result.Success<DepartmentSlug, Errors>(new DepartmentSlug(normalized));
+        if (errors.Count > 0)
+            return new Errors(errors);
+
+        return Result.Success<DepartmentSlug, Errors>(new DepartmentSlug(value!.Trim().ToLowerInvariant()));
+        
     }
-
     [GeneratedRegex(@"^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$", RegexOptions.None, matchTimeoutMilliseconds: 100)]
     private static partial Regex SlugPattern();
+
 }

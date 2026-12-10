@@ -6,11 +6,11 @@ namespace DirectoryService.Domain;
 public class Position
 {
     public Guid Id { get; }
-    public string Name { get; private set; } = default!;
+    public PositionName Name { get; private set; } = default!;
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
-    private Position(string name)
+    private Position(PositionName name)
     {
         Name = name;
 
@@ -21,9 +21,9 @@ public class Position
 
     private Position() { }
 
-    public static Result<Position, Errors> Create(string? name)
+    public static Result<Position, Errors> Create(PositionName? name)
     {
-        if (string.IsNullOrWhiteSpace(name))
+        if (name is null)
             return Errorr.Validation(
                 "position.name.is.empty",
                 "Имя должности не может быть пустым",

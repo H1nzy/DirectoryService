@@ -51,7 +51,7 @@ public class EFLocationsRepository : ILocationRepository
         }
     }
 
-    public async Task<Result<bool, Errors>> CheckName(string name, CancellationToken ct = default)
+    public async Task<Result<bool, Errors>> CheckName(LocationName name, CancellationToken ct = default)
     {
         try
         {
@@ -66,7 +66,7 @@ public class EFLocationsRepository : ILocationRepository
         }
     }
 
-    public async Task<Result<bool, Errors>> ExistsByNameExceptIdAsync(string name, Guid excludeId, CancellationToken ct = default)
+    public async Task<Result<bool, Errors>> ExistsByNameExceptIdAsync(LocationName name, Guid excludeId, CancellationToken ct = default)
     {
         try
         {
