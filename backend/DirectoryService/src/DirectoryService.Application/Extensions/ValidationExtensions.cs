@@ -18,7 +18,7 @@ public static class ValidationExtensions
             }
             catch (JsonException)
             {
-                //
+                // no comments
             }
 
             return Errorr.Validation(

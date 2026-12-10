@@ -6,8 +6,8 @@ namespace DirectoryService.Domain;
 public class Location
 {
     public Guid Id { get; private set; }
-    public LocationName Name { get; private set; }
-    public Address Address { get; private set; }
+    public LocationName Name { get; private set; } = default!;
+    public Address Address { get; private set; } = default!;
 
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
