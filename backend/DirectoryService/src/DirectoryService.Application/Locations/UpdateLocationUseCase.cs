@@ -1,16 +1,19 @@
 namespace DirectoryService.Application;
+
+using CSharpFunctionalExtensions;
+using DirectoryService.Contracts;
 using DirectoryService.Domain;
 using FluentValidation;
-using DirectoryService.Contracts;
 using Shared;
-using CSharpFunctionalExtensions;
 
 public class UpdateLocationUseCase
 {
     private readonly ILocationRepository _locationRepository;
-    private readonly UpdateLocationValidator _validator;
+    private readonly IValidator<UpdateLocationDto> _validator;
 
-    public UpdateLocationUseCase(ILocationRepository locationRepository, UpdateLocationValidator validator)
+    public UpdateLocationUseCase(
+        ILocationRepository locationRepository,
+        IValidator<UpdateLocationDto> validator)
     {
         _locationRepository = locationRepository;
         _validator = validator;
@@ -22,24 +25,42 @@ public class UpdateLocationUseCase
         if (!validationResult.IsValid)
             return validationResult.ToErrorr();
 
+        var nameResult = LocationName.Create(dto.Name);
+        if (nameResult.IsFailure)
+            return nameResult.Error;
+
+        if (dto.Address is null)
+            return Errorr.Validation(
+                "location.address.is.null",
+                "Адрес не может быть пустым",
+                nameof(UpdateLocationDto.Address)).ToErrors();
+
+        var addressResult = Address.Create(
+            dto.Address.City,
+            dto.Address.Street,
+            dto.Address.House,
+            dto.Address.Apartment);
+        if (addressResult.IsFailure)
+            return addressResult.Error;
+
         var locationResult = await _locationRepository.GetByIdAsync(id, ct);
         if (locationResult.IsFailure)
             return locationResult.Error;
 
-        var isNameOccupied = await _locationRepository.ExistsByNameExceptIdAsync(dto.Name, id, ct);
+        var isNameOccupied = await _locationRepository.ExistsByNameExceptIdAsync(nameResult.Value, id, ct);
         if (isNameOccupied.IsFailure)
             return isNameOccupied.Error;
 
         if (isNameOccupied.Value)
-            return LocationErrorr.Locations.LocationConflictRequestException(dto.Name);
+            return LocationErrorr.Locations.LocationConflictRequestException(nameResult.Value.Value);
 
-        var updateResult = locationResult.Value.Update(dto.Name, dto.Address.ToDisplayString());
+        var updateResult = locationResult.Value.Update(nameResult.Value, addressResult.Value);
         if (updateResult.IsFailure)
-            return updateResult.Error;  
+            return updateResult.Error;
 
         var saveResult = await _locationRepository.UpdateAsync(locationResult.Value, ct);
         if (saveResult.IsFailure)
-            return saveResult.Error;  
+            return saveResult.Error;
 
         return locationResult.Value.Id;
     }

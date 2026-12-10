@@ -1,4 +1,5 @@
 namespace DirectoryService.Application;
+
 using DirectoryService.Domain;
 using FluentValidation;
 using DirectoryService.Contracts;
@@ -8,9 +9,9 @@ using CSharpFunctionalExtensions;
 public class CreateDepartmentUseCase
 {
     private readonly IDepartmentRepository _departmentrepository;
-    private readonly CreateDepartmentValidator _departmentvalidator;
+    private readonly IValidator<CreateDepartmentDto> _departmentvalidator;
 
-    public CreateDepartmentUseCase(IDepartmentRepository departmentRepository, CreateDepartmentValidator departmentvalidator)
+    public CreateDepartmentUseCase(IDepartmentRepository departmentRepository, IValidator<CreateDepartmentDto> departmentvalidator)
     {
         _departmentrepository = departmentRepository;
         _departmentvalidator = departmentvalidator;
@@ -21,6 +22,14 @@ public class CreateDepartmentUseCase
         var validator = await _departmentvalidator.ValidateAsync(createDepartmentDto, ct);
         if (!validator.IsValid)
             return validator.ToErrorr();
+
+        var nameResult = DepartmentName.Create(createDepartmentDto.Name);
+        if (nameResult.IsFailure)
+            return nameResult.Error;
+
+        var slugResult = DepartmentSlug.Create(createDepartmentDto.Slug);
+        if (slugResult.IsFailure)
+            return slugResult.Error;
 
         string? parentPath = null;
 
@@ -43,12 +52,9 @@ public class CreateDepartmentUseCase
                 return DepartmentErrorr.Departments.DepartmentLocationsNotFoundRequestException(createDepartmentDto.LocationIds); // 404
         }
 
-        var slugResult = DepartmentSlug.Create(createDepartmentDto.Slug);
-        if (slugResult.IsFailure)
-            return slugResult.Error;
 
         var departmentResult = Department.Create(
-            createDepartmentDto.Name,
+            nameResult.Value,
             slugResult.Value,
             createDepartmentDto.ParentId,
             parentPath);

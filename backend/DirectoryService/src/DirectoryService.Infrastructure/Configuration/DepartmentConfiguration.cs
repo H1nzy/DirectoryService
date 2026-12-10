@@ -12,7 +12,7 @@ public class DepartmentConfiguration : IEntityTypeConfiguration<Department>
         builder.ToTable("departments");
         builder.HasKey(d => d.Id);
 
-        builder.Property(d => d.Name).IsRequired().HasMaxLength(500).HasColumnName("name");
+        builder.Property(d => d.Name).IsRequired().HasMaxLength(DepartmentName.MaxLength).HasConversion(name => name.Value, value => DepartmentNameFromDb(value)).HasColumnName("name");
         builder.Property(d => d.Path).IsRequired().HasMaxLength(500).HasColumnName("path");
         builder.Property(d => d.CreatedAt).IsRequired().HasColumnType("timestamp with time zone").HasColumnName("created_at");
         builder.Property(d => d.UpdatedAt).IsRequired().HasColumnType("timestamp with time zone").HasColumnName("updated_at");
@@ -33,6 +33,14 @@ public class DepartmentConfiguration : IEntityTypeConfiguration<Department>
         var result = DepartmentSlug.Create(value);
         if (result.IsFailure)
             throw new DataException($"В БД невалидный slug '{value}': {result.Error}");
+        return result.Value;
+    }
+
+    private static DepartmentName DepartmentNameFromDb(string value)
+    {
+        var result = DepartmentName.Create(value);
+        if (result.IsFailure)
+            throw new DataException($"В БД невалидный name '{value}': {result.Error}");
         return result.Value;
     }
 }

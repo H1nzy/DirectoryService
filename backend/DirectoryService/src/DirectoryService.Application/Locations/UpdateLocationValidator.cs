@@ -1,5 +1,7 @@
 using FluentValidation;
 using DirectoryService.Contracts;
+using DirectoryService.Domain;
+using Shared;
 namespace DirectoryService.Application;
 
 public class UpdateLocationValidator : AbstractValidator<UpdateLocationDto>
@@ -7,17 +9,16 @@ public class UpdateLocationValidator : AbstractValidator<UpdateLocationDto>
     public UpdateLocationValidator()
     {
         RuleFor(x => x.Name)
-            .NotEmpty()
-                .WithMessage("Имя не может быть пустым")
-                .WithErrorCode("location.name.required")
-            .MaximumLength(100)
-                .WithMessage("Имя не может быть длиннее 100 символов")
-                .WithErrorCode("location.name.too.long");
+            .MustBeValueObject(LocationName.Create);
+        RuleFor(x => x.Address)
+    .NotNull()
+    .WithError(Errorr.Validation(
+        "location.address.is.null",
+        "Адрес не может быть пустым",
+        nameof(UpdateLocationDto.Address)));
 
         RuleFor(x => x.Address)
-            .NotNull()
-                .WithMessage("Адрес не может быть пустым")
-                .WithErrorCode("location.address.required")
-            .SetValidator(new AddressValidator());
+            .MustBeValueObject(dto => Address.Create(dto.City, dto.Street, dto.House, dto.Apartment))
+            .When(x => x.Address is not null);
     }
 }
