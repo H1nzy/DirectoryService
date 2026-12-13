@@ -1,27 +1,40 @@
-namespace DirectoryService.Application;
-
+using CSharpFunctionalExtensions;
+using DirectoryService.Contracts;
 using DirectoryService.Domain;
 using FluentValidation;
-using DirectoryService.Contracts;
+using Microsoft.Extensions.Logging;
 using Shared;
-using CSharpFunctionalExtensions;
+
+namespace DirectoryService.Application;
 
 public class CreateDepartmentUseCase
 {
-    private readonly IDepartmentRepository _departmentrepository;
-    private readonly IValidator<CreateDepartmentDto> _departmentvalidator;
+    private readonly IDepartmentRepository _departmentRepository;
+    private readonly IValidator<CreateDepartmentDto> _departmentValidator;
+    private readonly ILogger<CreateDepartmentUseCase> _logger;
 
-    public CreateDepartmentUseCase(IDepartmentRepository departmentRepository, IValidator<CreateDepartmentDto> departmentvalidator)
+    public CreateDepartmentUseCase(
+        IDepartmentRepository departmentRepository,
+        IValidator<CreateDepartmentDto> departmentValidator,
+        ILogger<CreateDepartmentUseCase> logger)
     {
-        _departmentrepository = departmentRepository;
-        _departmentvalidator = departmentvalidator;
+        _departmentRepository = departmentRepository;
+        _departmentValidator = departmentValidator;
+        _logger = logger;
     }
 
     public async Task<Result<Department, Errors>> CreateAsync(CreateDepartmentDto createDepartmentDto, CancellationToken ct = default)
     {
-        var validator = await _departmentvalidator.ValidateAsync(createDepartmentDto, ct);
+        var validator = await _departmentValidator.ValidateAsync(createDepartmentDto, ct);
         if (!validator.IsValid)
+        {
+            _logger.LogWarning(
+                "Department creation validation failed. Name: {DepartmentName}, Slug: {Slug}, ErrorsCount: {ErrorCount}",
+                createDepartmentDto.Name,
+                createDepartmentDto.Slug,
+                validator.Errors.Count);
             return validator.ToErrorr();
+        }
 
         var nameResult = DepartmentName.Create(createDepartmentDto.Name);
         if (nameResult.IsFailure)
@@ -35,23 +48,38 @@ public class CreateDepartmentUseCase
 
         if (createDepartmentDto.ParentId.HasValue)
         {
-            var parentDepartmentResult = await _departmentrepository.GetByIdAsync(createDepartmentDto.ParentId.Value, ct);
+            var parentDepartmentResult = await _departmentRepository.GetByIdAsync(createDepartmentDto.ParentId.Value, ct);
             if (parentDepartmentResult.IsFailure)
-                return parentDepartmentResult.Error;        // 404/500 — как есть
+            {
+                if (parentDepartmentResult.Error.Any(e => e.Type == ErrorType.NOTFOUND))
+                {
+                    _logger.LogWarning(
+                        "Parent department not found. ParentDepartmentId: {ParentDepartmentId}, Name: {DepartmentName}",
+                        createDepartmentDto.ParentId.Value,
+                        createDepartmentDto.Name);
+                }
+
+                return parentDepartmentResult.Error;
+            }
 
             parentPath = parentDepartmentResult.Value.Path;
         }
 
         if (createDepartmentDto.LocationIds is { Count: > 0 })
         {
-            var locationsExistResult = await _departmentrepository.AllLocationsExistAsync(createDepartmentDto.LocationIds, ct);
+            var locationsExistResult = await _departmentRepository.AllLocationsExistAsync(createDepartmentDto.LocationIds, ct);
             if (locationsExistResult.IsFailure)
-                return locationsExistResult.Error;          // 500 — сбой проверки
+                return locationsExistResult.Error;
 
             if (!locationsExistResult.Value)
-                return DepartmentErrorr.Departments.DepartmentLocationsNotFoundRequestException(createDepartmentDto.LocationIds); // 404
+            {
+                _logger.LogWarning(
+                    "Some locations not found for new department. Name: {DepartmentName}, LocationIds: {@LocationIds}",
+                    createDepartmentDto.Name,
+                    createDepartmentDto.LocationIds);
+                return DepartmentErrorr.Departments.DepartmentLocationsNotFoundRequestException(createDepartmentDto.LocationIds);
+            }
         }
-
 
         var departmentResult = Department.Create(
             nameResult.Value,
@@ -77,9 +105,17 @@ public class CreateDepartmentUseCase
             }
         }
 
-        var saveResult = await _departmentrepository.SaveAsync(newDepartment, links, ct);
+        var saveResult = await _departmentRepository.SaveAsync(newDepartment, links, ct);
         if (saveResult.IsFailure)
             return saveResult.Error;
+
+        _logger.LogInformation(
+            "Department created. DepartmentId: {DepartmentId}, Name: {DepartmentName}, Slug: {Slug}, ParentId: {ParentId}, LocationsCount: {LocationsCount}",
+            newDepartment.Id,
+            newDepartment.Name.Value,
+            newDepartment.Slug.Value,
+            newDepartment.ParentId,
+            links.Count);
 
         return newDepartment;
     }
